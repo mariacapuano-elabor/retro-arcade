@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RETRO ARCADE — Sala Giochi</title>
+  <link rel="stylesheet" href="engine/retro.css">
+  <style>
+    body { min-height: 100vh; }
+    #stars { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; }
+    .hall { max-width: 1100px; margin: 0 auto; padding: 30px 20px 60px; text-align: center; }
+    .logo {
+      font-size: clamp(28px, 7vw, 64px); margin: 10px 0 6px; line-height: 1.2;
+      background: linear-gradient(180deg, #ffe74c 0%, #ff9e1f 45%, #ff4fd8 55%, #9b4dff 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(4px 4px 0 #1b1464) drop-shadow(0 0 16px #ff4fd8);
+    }
+    .sub { color: #2de2ff; font-size: 11px; letter-spacing: 2px; }
+    .coin { margin: 22px 0 26px; color: #ffe74c; font-size: 12px; animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .filters { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 28px; }
+    .filters .retro-btn.on { background: #ff4fd8; color: #000; border-color: #ff4fd8; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 26px; }
+    .cab {
+      --c: #ff4fd8;
+      display: flex; flex-direction: column; text-decoration: none; color: #fff8f0;
+      background: linear-gradient(180deg, #23104a, #0e0624); border: 3px solid var(--c);
+      border-radius: 12px 12px 4px 4px; overflow: hidden; text-align: left;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--c) 50%, transparent), 0 10px 0 #05010f;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .cab:hover { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 0 34px var(--c), 0 16px 0 #05010f; }
+    .cab.era-70 { --c: #33ff66; } .cab.era-80 { --c: #ff4fd8; } .cab.era-90 { --c: #ffd166; }
+    .cab .mq { background: var(--c); color: #0b0221; font-size: 10px; padding: 8px 10px; display: flex; justify-content: space-between; }
+    .cab .scr { background: #000; margin: 12px; border-radius: 6px; height: 120px; display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 20px color-mix(in srgb, var(--c) 40%, transparent); position: relative; overflow: hidden; }
+    .cab .scr::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,.3) 0 1px, transparent 1px 3px); }
+    .cab canvas { width: 72px; height: 72px; image-rendering: pixelated; animation: bob 1.2s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-6px); } }
+    .cab h2 { font-size: 12px; margin: 4px 12px 8px; color: var(--c); line-height: 1.5; }
+    .cab p { font-family: system-ui, sans-serif; font-size: 13px; margin: 0 12px 14px; opacity: .85; line-height: 1.4; flex: 1; }
+    .cab .play { margin: 0 12px 14px; font-size: 10px; color: #ffe74c; }
+    .cab.new { --c: #2de2ff; border-style: dashed; cursor: default; }
+    .cab.new .scr { font-size: 44px; color: #2de2ff; text-shadow: 0 0 12px #2de2ff; }
+    .cab.new code { font-family: var(--font); font-size: 10px; background: #2de2ff; color: #000; padding: 3px 5px; }
+    footer.tips { margin-top: 44px; font-size: 9px; line-height: 2; opacity: .7; }
+  </style>
+</head>
+<body class="retro-body era-80">
+  <canvas id="stars"></canvas>
+  <div class="hall">
+    <div class="sub">★ SALA GIOCHI ANNI '70 • '80 • '90 ★</div>
+    <h1 class="logo">RETRO ARCADE</h1>
+    <div class="coin">INSERISCI UN GETTONE</div>
+
+    <div class="filters" id="filters">
+      <button class="retro-btn on" data-era="all">TUTTI</button>
+      <button class="retro-btn" data-era="70">ANNI '70</button>
+      <button class="retro-btn" data-era="80">ANNI '80</button>
+      <button class="retro-btn" data-era="90">ANNI '90</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <footer class="tips">
+      CLICCA UN CABINATO PER GIOCARE • NEL GIOCO: P PAUSA • M AUDIO • C EFFETTO CRT • F SCHERMO INTERO
+    </footer>
+  </div>
+
+  <script src="engine/retro.js" charset="utf-8"></script>
+  <script src="games.js" charset="utf-8"></script>
+  <script>
+    const ERA_NAMES = { '70': "ANNI '70", '80': "ANNI '80", '90': "ANNI '90" };
+
+    function iconCanvas(rows, era) {
+      const pal = (Retro.PALETTES[era] || Retro.PALETTES['80']).colors;
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(...rows.map(r => r.length)); cv.height = rows.length;
+      const c = cv.getContext('2d');
+      rows.forEach((r, y) => [...r].forEach((ch, x) => {
+        if (ch === '.' || ch === ' ') return;
+        c.fillStyle = pal[Retro.SPRITE_KEYS[ch]] || ch;
+        c.fillRect(x, y, 1, 1);
+      }));
+      return cv;
+    }
+
+    function render(filter) {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      const games = (window.RETRO_GAMES || []).filter(gm => filter === 'all' || gm.era === filter);
+      for (const gm of games) {
+        const a = document.createElement('a');
+        a.className = 'cab era-' + gm.era;
+        a.href = 'games/' + gm.id + '/index.html';
+        a.innerHTML = '<div class="mq"><span class="e"></span><span class="gn"></span></div><div class="scr"></div><h2></h2><p></p><div class="play">▶ GIOCA</div>';
+        a.querySelector('.e').textContent = ERA_NAMES[gm.era] || gm.era;
+        a.querySelector('.gn').textContent = gm.genre || '';
+        a.querySelector('h2').textContent = gm.title;
+        a.querySelector('p').textContent = gm.description || '';
+        if (gm.icon) a.querySelector('.scr').appendChild(iconCanvas(gm.icon, gm.era));
+        a.addEventListener('mouseenter', () => Retro.sfx('blip'));
+        grid.appendChild(a);
+      }
+      const nw = document.createElement('div');
+      nw.className = 'cab new';
+      nw.innerHTML = '<div class="mq"><span>PROSSIMAMENTE</span><span>?</span></div><div class="scr">+</div><h2>IL TUO NUOVO GIOCO</h2><p>Scrivi a Claude <code>/nuovo-gioco</code> e inventiamolo insieme: epoca, eroe, nemici, regole.</p><div class="play">★ CREA</div>';
+      grid.appendChild(nw);
+    }
+
+    document.getElementById('filters').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+      Retro.sfx('coin');
+      render(b.dataset.era);
+    });
+    render('all');
+
+    // cielo stellato animato
+    const sc = document.getElementById('stars'), sx = sc.getContext('2d');
+    let stars = [];
+    function size() {
+      sc.width = innerWidth; sc.height = innerHeight;
+      stars = Array.from({ length: 140 }, () => ({ x: Math.random() * sc.width, y: Math.random() * sc.height, z: Math.random() * 2 + .3,
+        c: ['#fff8f0', '#2de2ff', '#ff4fd8', '#ffe74c'][Math.floor(Math.random() * 4)] }));
+    }
+    addEventListener('resize', size); size();
+    (function tick() {
+      sx.clearRect(0, 0, sc.width, sc.height);
+      for (const s of stars) {
+        s.y += s.z * .4; if (s.y > sc.height) { s.y = 0; s.x = Math.random() * sc.width; }
+        sx.fillStyle = s.c; sx.fillRect(Math.round(s.x), Math.round(s.y), Math.ceil(s.z), Math.ceil(s.z));
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

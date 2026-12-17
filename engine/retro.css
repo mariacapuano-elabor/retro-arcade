@@ -1,0 +1,85 @@
+/* =====================================================================
+   RETRO.CSS — cornice cabinato, effetto CRT, temi per epoca
+   ===================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+:root {
+  --font: 'Press Start 2P', 'Courier New', monospace;
+  --bg1: #12032e; --bg2: #2b0a4f;
+  --neon1: #ff4fd8; --neon2: #2de2ff; --neon3: #ffe74c;
+  --panel: #1a0b3a; --text: #fff8f0;
+}
+body.era-70 { --bg1: #020402; --bg2: #0a1a0e; --neon1: #33ff66; --neon2: #ffa62b; --neon3: #e8f0e0; --panel: #0b160d; --text: #c8ffd0; }
+body.era-80 { --bg1: #12032e; --bg2: #2b0a4f; --neon1: #ff4fd8; --neon2: #2de2ff; --neon3: #ffe74c; --panel: #1a0b3a; }
+body.era-90 { --bg1: #101a3a; --bg2: #3a1d5c; --neon1: #ffd166; --neon2: #7fdcf0; --neon3: #f27ea9; --panel: #1d2547; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+
+.retro-body {
+  font-family: var(--font);
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% 120%, var(--bg2) 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg2));
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+/* griglia synthwave sullo sfondo */
+.retro-body::before {
+  content: ''; position: fixed; inset: 55% -50% -10% -50%; z-index: -1;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 58px, color-mix(in srgb, var(--neon1) 35%, transparent) 58px 60px),
+    repeating-linear-gradient(0deg, transparent 0 38px, color-mix(in srgb, var(--neon1) 35%, transparent) 38px 40px);
+  transform: perspective(300px) rotateX(60deg);
+  opacity: .35; pointer-events: none;
+}
+body.era-70::before { opacity: .12; }
+
+.retro-shell { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 16px 16px; min-height: 100%; }
+
+.retro-top { width: 100%; max-width: 1100px; display: flex; justify-content: space-between; align-items: center; }
+.retro-buttons { display: flex; gap: 8px; }
+.retro-btn {
+  font-family: var(--font); font-size: 10px; color: var(--text); text-decoration: none;
+  background: var(--panel); border: 2px solid var(--neon2); padding: 8px 10px; cursor: pointer;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--neon2) 60%, transparent), inset 0 -3px 0 rgba(0,0,0,.4);
+  transition: transform .08s, background .15s;
+}
+.retro-btn:hover { background: var(--neon2); color: #000; transform: translateY(-2px); }
+.retro-btn:active { transform: translateY(1px); }
+
+.retro-marquee { text-align: center; }
+.retro-title {
+  margin: 0; font-size: clamp(16px, 3vw, 28px); letter-spacing: 2px; color: var(--neon3);
+  text-shadow: 3px 3px 0 var(--neon1), 0 0 18px var(--neon1);
+}
+.retro-era { margin-top: 8px; font-size: 9px; color: var(--neon2); opacity: .85; letter-spacing: 1px; }
+
+.retro-cabinet {
+  padding: 14px; border-radius: 14px;
+  background: linear-gradient(145deg, #2a2a3a, #0c0c14);
+  box-shadow: 0 0 0 3px var(--neon1), 0 0 30px color-mix(in srgb, var(--neon1) 55%, transparent), 0 20px 40px rgba(0,0,0,.6);
+}
+.retro-screen { position: relative; line-height: 0; border-radius: 6px; overflow: hidden; background: #000; }
+.retro-screen canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; touch-action: none; cursor: pointer; }
+.retro-screen:fullscreen { display: flex; align-items: center; justify-content: center; background: #000; border-radius: 0; }
+
+/* effetto tubo catodico */
+.retro-crt { position: absolute; inset: 0; pointer-events: none; display: none; }
+.retro-screen.crt-on .retro-crt {
+  display: block;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.55) 100%);
+  animation: retro-flicker 4s infinite steps(1);
+}
+.retro-screen.crt-on canvas { filter: saturate(1.15) contrast(1.05); }
+body.era-70 .retro-screen.crt-on canvas { filter: drop-shadow(0 0 2px rgba(120,255,160,.7)) saturate(1.1); }
+@keyframes retro-flicker { 0%, 100% { opacity: 1; } 47% { opacity: .92; } 48% { opacity: 1; } 83% { opacity: .95; } }
+
+.retro-help { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; font-size: 9px; max-width: 900px; opacity: .9; }
+.retro-help kbd {
+  font-family: var(--font); font-size: 8px; display: inline-block; padding: 4px 6px; margin-right: 2px;
+  background: var(--neon3); color: #111; border-radius: 3px; box-shadow: 0 3px 0 color-mix(in srgb, var(--neon3) 40%, #000);
+}
